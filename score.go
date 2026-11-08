@@ -33,11 +33,12 @@ type ScoredQSO struct {
 }
 
 type QSOScore struct {
-	Points           int                      `yaml:"points" json:"points"`
-	Multis           int                      `yaml:"multis" json:"multis"`
-	MultiValues      map[Property]string      `yaml:"-" json:"-"`
-	MultiBandAndMode map[Property]BandAndMode `yaml:"-" json:"-"`
-	Duplicate        bool                     `yaml:"duplicate" json:"duplicate"`
+	Points            int                      `yaml:"points" json:"points"`
+	Multis            int                      `yaml:"multis" json:"multis"`
+	MultisPerProperty map[Property]int         `yaml:"-" json:"-"`
+	MultiValues       map[Property]string      `yaml:"-" json:"-"`
+	MultiBandAndMode  map[Property]BandAndMode `yaml:"-" json:"-"`
+	Duplicate         bool                     `yaml:"duplicate" json:"duplicate"`
 }
 
 func (s QSOScore) Equal(other QSOScore) bool {
@@ -45,10 +46,24 @@ func (s QSOScore) Equal(other QSOScore) bool {
 }
 
 type BandScore struct {
-	QSOs   int `yaml:"qsos" json:"qsos"`
-	QTCs   int `yaml:"qtcs" json:"qtcs"`
-	Points int `yaml:"points" json:"points"`
-	Multis int `yaml:"multis" json:"multis"`
+	QSOs              int              `yaml:"qsos" json:"qsos"`
+	QTCs              int              `yaml:"qtcs" json:"qtcs"`
+	Points            int              `yaml:"points" json:"points"`
+	Multis            int              `yaml:"multis" json:"multis"`
+	MultisPerProperty map[Property]int `yaml:"-" json:"-"`
+}
+
+func (s *BandScore) addMultisPerProperty(multisPerProperty map[Property]int) {
+	if len(multisPerProperty) == 0 {
+		return
+	}
+	// a band score must not share its map with another band score
+	if s.MultisPerProperty == nil {
+		s.MultisPerProperty = make(map[Property]int, len(multisPerProperty))
+	}
+	for property, multis := range multisPerProperty {
+		s.MultisPerProperty[property] += multis
+	}
 }
 
 func NewCounter(definition Definition, setup Setup, prefixes PrefixDatabase) *Counter {
@@ -76,6 +91,24 @@ func (c Counter) UsedBands() []ContestBand {
 			continue
 		}
 		result = append(result, band)
+	}
+	return result
+}
+
+func (d Definition) MultiProperties(setup Setup) []Property {
+	// the multiplier properties that a station with this setup can count, in contrast to
+	// Counter.MultiProperties, which tells which properties were counted already
+	result := make([]Property, 0, len(d.Scoring.MultiRules))
+	found := make(map[Property]bool, len(d.Scoring.MultiRules))
+	for _, rule := range d.Scoring.MultiRules {
+		if rule.Property == "" || found[rule.Property] {
+			continue
+		}
+		if _, matches := matchesStation(rule, setup.MyContinent, setup.MyCountry, setup.MyPrefix()); !matches {
+			continue
+		}
+		found[rule.Property] = true
+		result = append(result, rule.Property)
 	}
 	return result
 }
@@ -240,9 +273,11 @@ func (c *Counter) Add(qso QSO) QSOScore {
 	if !result.Duplicate {
 		totalScore.Points += result.Points
 		totalScore.Multis += result.Multis
+		totalScore.addMultisPerProperty(result.MultisPerProperty)
 
 		scorePerBand.Points += result.Points
 		scorePerBand.Multis += result.Multis
+		scorePerBand.addMultisPerProperty(result.MultisPerProperty)
 	}
 
 	c.scorePerBand[BandAll] = totalScore
@@ -255,8 +290,9 @@ func (c Counter) Probe(qso QSO) QSOScore {
 	tracef("probing %+v", qso)
 
 	result := QSOScore{
-		MultiValues:      make(map[Property]string),
-		MultiBandAndMode: make(map[Property]BandAndMode),
+		MultisPerProperty: make(map[Property]int),
+		MultiValues:       make(map[Property]string),
+		MultiBandAndMode:  make(map[Property]BandAndMode),
 	}
 
 	getMyProperty := func(property Property) string {
@@ -361,7 +397,9 @@ func (c Counter) Probe(qso QSO) QSOScore {
 
 		// count the multi if the value did not reach its count yet
 		if valueCount < rule.countPerValue() {
-			result.Multis += valueOfRule(rule, getTheirProperty)
+			multis := valueOfRule(rule, getTheirProperty)
+			result.Multis += multis
+			result.MultisPerProperty[rule.Property] += multis
 			result.MultiValues[rule.Property] = value
 			result.MultiBandAndMode[rule.Property] = bandAndMode
 		}
@@ -407,6 +445,46 @@ const (
 	allMatchingRules
 )
 
+func matchesStation(rule ScoringRule, myContinent Continent, myCountry DXCCEntity, myPrefix string) (int, bool) {
+	result := 0
+
+	if myContinent != "" && len(rule.MyContinent) > 0 {
+		if len(rule.MyContinent) > 1 && rule.MyContinent[0] == NotContinent {
+			if contains(rule.MyContinent, myContinent) {
+				return 0, false
+			}
+		} else if !contains(rule.MyContinent, myContinent) {
+			tracef("not my continent %s %v", myContinent, rule.MyContinent)
+			return 0, false
+		}
+		result++
+	}
+	if myCountry != "" && len(rule.MyCountry) > 0 {
+		if len(rule.MyCountry) > 1 && rule.MyCountry[0] == NotCountry {
+			if contains(rule.MyCountry, myCountry) {
+				return 0, false
+			}
+		} else if !contains(rule.MyCountry, myCountry) {
+			tracef("not my country %s %v", myCountry, rule.MyCountry)
+			return 0, false
+		}
+		result++
+	}
+	if myPrefix != "" && len(rule.MyPrefix) > 0 {
+		if len(rule.MyPrefix) > 1 && rule.MyPrefix[0] == NotPrefix {
+			if contains(rule.MyPrefix, myPrefix) {
+				return 0, false
+			}
+		} else if !contains(rule.MyPrefix, myPrefix) {
+			tracef("not my prefix %s %v", myPrefix, rule.MyPrefix)
+			return 0, false
+		}
+		result++
+	}
+
+	return result, true
+}
+
 func (c *Counter) filterScoringRules(rules []ScoringRule, selection ruleSelection, myContinent Continent, myCountry DXCCEntity, myPrefix string, theirContinent Continent, theirCountry DXCCEntity, theirPrefix string, band ContestBand, timestamp time.Time, qtcKind QTCKind, getMyProperty propertyProvider, getTheirProperty propertyProvider) []ScoringRule {
 	matchingRules := make([]ScoringRule, 0, len(rules))
 	ruleScores := make([]int, 0, len(matchingRules))
@@ -416,39 +494,11 @@ func (c *Counter) filterScoringRules(rules []ScoringRule, selection ruleSelectio
 		tracef("evaluating rule #%d:", i+1)
 		ruleScore := 0
 
-		if myContinent != "" && len(rule.MyContinent) > 0 {
-			if len(rule.MyContinent) > 1 && rule.MyContinent[0] == NotContinent {
-				if contains(rule.MyContinent, myContinent) {
-					continue
-				}
-			} else if !contains(rule.MyContinent, myContinent) {
-				tracef("not my continent %s %v", myContinent, rule.MyContinent)
-				continue
-			}
-			ruleScore++
+		stationScore, stationMatches := matchesStation(rule, myContinent, myCountry, myPrefix)
+		if !stationMatches {
+			continue
 		}
-		if myCountry != "" && len(rule.MyCountry) > 0 {
-			if len(rule.MyCountry) > 1 && rule.MyCountry[0] == NotCountry {
-				if contains(rule.MyCountry, myCountry) {
-					continue
-				}
-			} else if !contains(rule.MyCountry, myCountry) {
-				tracef("not my prefix %s %v", myPrefix, rule.MyPrefix)
-				continue
-			}
-			ruleScore++
-		}
-		if myPrefix != "" && len(rule.MyPrefix) > 0 {
-			if len(rule.MyPrefix) > 1 && rule.MyPrefix[0] == NotPrefix {
-				if contains(rule.MyPrefix, myPrefix) {
-					continue
-				}
-			} else if !contains(rule.MyPrefix, myPrefix) {
-				tracef("not my country %s %v", myCountry, rule.MyCountry)
-				continue
-			}
-			ruleScore++
-		}
+		ruleScore += stationScore
 		if theirContinent != "" && len(rule.TheirContinent) > 0 {
 			if len(rule.TheirContinent) == 1 &&
 				((rule.TheirContinent[0] == SameContinent && myContinent == theirContinent) ||

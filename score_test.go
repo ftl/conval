@@ -889,11 +889,11 @@ func TestCounter_Add_Points_Once(t *testing.T) {
 		{TheirCall: callsign.MustParse("DL1ABC"), TheirExchange: QSOExchange{GenericTextProperty: "3"}},
 	}
 	expectedScores := []QSOScore{
-		{Points: 1, Multis: 2, Duplicate: false, MultiValues: map[Property]string{GenericTextProperty: "1"}, MultiBandAndMode: map[Property]BandAndMode{GenericTextProperty: {}}},
-		{Points: 1, Multis: 2, Duplicate: false, MultiValues: map[Property]string{GenericTextProperty: "2"}, MultiBandAndMode: map[Property]BandAndMode{GenericTextProperty: {}}},
-		{Points: 1, Multis: 2, Duplicate: true, MultiValues: map[Property]string{GenericTextProperty: "3"}, MultiBandAndMode: map[Property]BandAndMode{GenericTextProperty: {}}},
+		{Points: 1, Multis: 2, Duplicate: false, MultisPerProperty: map[Property]int{GenericTextProperty: 2}, MultiValues: map[Property]string{GenericTextProperty: "1"}, MultiBandAndMode: map[Property]BandAndMode{GenericTextProperty: {}}},
+		{Points: 1, Multis: 2, Duplicate: false, MultisPerProperty: map[Property]int{GenericTextProperty: 2}, MultiValues: map[Property]string{GenericTextProperty: "2"}, MultiBandAndMode: map[Property]BandAndMode{GenericTextProperty: {}}},
+		{Points: 1, Multis: 2, Duplicate: true, MultisPerProperty: map[Property]int{GenericTextProperty: 2}, MultiValues: map[Property]string{GenericTextProperty: "3"}, MultiBandAndMode: map[Property]BandAndMode{GenericTextProperty: {}}},
 	}
-	expectedTotalScore := BandScore{QSOs: 3, Points: 2, Multis: 4}
+	expectedTotalScore := BandScore{QSOs: 3, Points: 2, Multis: 4, MultisPerProperty: map[Property]int{GenericTextProperty: 4}}
 
 	counter := NewCounter(definition, setup, nil)
 
@@ -924,12 +924,12 @@ func TestCounter_Add_Points_OncePerBand(t *testing.T) {
 		{TheirCall: callsign.MustParse("DL1ABC"), Band: Band40m},
 	}
 	expectedScores := []QSOScore{
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: true, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: true, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: true, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: true, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
 	}
 	expectedTotalScore := BandScore{QSOs: 6, Points: 4}
 
@@ -967,18 +967,18 @@ func TestCounter_Add_Points_OncePerBandAndMode(t *testing.T) {
 		{TheirCall: callsign.MustParse("DL1ABC"), Band: Band40m, Mode: ModeSSB},
 	}
 	expectedScores := []QSOScore{
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: true, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: true, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: true, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: false, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Points: 1, Duplicate: true, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: true, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: true, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: true, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: false, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Points: 1, Duplicate: true, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
 	}
 	expectedTotalScore := BandScore{QSOs: 12, Points: 8}
 
@@ -1006,11 +1006,11 @@ func TestCounter_Add_Multis_Once(t *testing.T) {
 		{TheirCall: callsign.MustParse("DL2ABC"), TheirExchange: QSOExchange{"cq_zone": "14"}},
 	}
 	expectedScores := []QSOScore{
-		{Multis: 1, MultiValues: map[Property]string{"cq_zone": "14"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {BandAll, ModeALL}}},
-		{Multis: 1, MultiValues: map[Property]string{"cq_zone": "5"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {BandAll, ModeALL}}},
-		{Multis: 0, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Multis: 1, MultisPerProperty: map[Property]int{"cq_zone": 1}, MultiValues: map[Property]string{"cq_zone": "14"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {BandAll, ModeALL}}},
+		{Multis: 1, MultisPerProperty: map[Property]int{"cq_zone": 1}, MultiValues: map[Property]string{"cq_zone": "5"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {BandAll, ModeALL}}},
+		{Multis: 0, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
 	}
-	expectedTotalScore := BandScore{QSOs: 3, Multis: 2}
+	expectedTotalScore := BandScore{QSOs: 3, Multis: 2, MultisPerProperty: map[Property]int{"cq_zone": 2}}
 
 	counter := NewCounter(definition, setup, nil)
 
@@ -1040,14 +1040,14 @@ func TestCounter_Add_Multis_OncePerBand(t *testing.T) {
 		{TheirCall: callsign.MustParse("DL2ABC"), Band: Band40m, TheirExchange: QSOExchange{"cq_zone": "14"}},
 	}
 	expectedScores := []QSOScore{
-		{Multis: 1, MultiValues: map[Property]string{"cq_zone": "14"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band80m, ModeALL}}},
-		{Multis: 1, MultiValues: map[Property]string{"cq_zone": "5"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band80m, ModeALL}}},
-		{Multis: 0, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
-		{Multis: 1, MultiValues: map[Property]string{"cq_zone": "14"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band40m, ModeALL}}},
-		{Multis: 1, MultiValues: map[Property]string{"cq_zone": "5"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band40m, ModeALL}}},
-		{Multis: 0, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Multis: 1, MultisPerProperty: map[Property]int{"cq_zone": 1}, MultiValues: map[Property]string{"cq_zone": "14"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band80m, ModeALL}}},
+		{Multis: 1, MultisPerProperty: map[Property]int{"cq_zone": 1}, MultiValues: map[Property]string{"cq_zone": "5"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band80m, ModeALL}}},
+		{Multis: 0, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
+		{Multis: 1, MultisPerProperty: map[Property]int{"cq_zone": 1}, MultiValues: map[Property]string{"cq_zone": "14"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band40m, ModeALL}}},
+		{Multis: 1, MultisPerProperty: map[Property]int{"cq_zone": 1}, MultiValues: map[Property]string{"cq_zone": "5"}, MultiBandAndMode: map[Property]BandAndMode{"cq_zone": {Band40m, ModeALL}}},
+		{Multis: 0, MultisPerProperty: map[Property]int{}, MultiValues: map[Property]string{}, MultiBandAndMode: map[Property]BandAndMode{}},
 	}
-	expectedTotalScore := BandScore{QSOs: 6, Multis: 4}
+	expectedTotalScore := BandScore{QSOs: 6, Multis: 4, MultisPerProperty: map[Property]int{"cq_zone": 4}}
 
 	counter := NewCounter(definition, setup, nil)
 
@@ -1111,9 +1111,9 @@ func TestCounter_Total_MultiplyPerBand(t *testing.T) {
 		counter.Add(qso)
 	}
 
-	assert.Equal(t, BandScore{QSOs: 3, Points: 3, Multis: 2}, counter.BandScore(Band80m), "80m")
-	assert.Equal(t, BandScore{QSOs: 1, Points: 1, Multis: 1}, counter.BandScore(Band40m), "40m")
-	assert.Equal(t, BandScore{QSOs: 4, Points: 4, Multis: 3}, counter.TotalScore(), "total score")
+	assert.Equal(t, BandScore{QSOs: 3, Points: 3, Multis: 2, MultisPerProperty: map[Property]int{GenericTextProperty: 2}}, counter.BandScore(Band80m), "80m")
+	assert.Equal(t, BandScore{QSOs: 1, Points: 1, Multis: 1, MultisPerProperty: map[Property]int{GenericTextProperty: 1}}, counter.BandScore(Band40m), "40m")
+	assert.Equal(t, BandScore{QSOs: 4, Points: 4, Multis: 3, MultisPerProperty: map[Property]int{GenericTextProperty: 3}}, counter.TotalScore(), "total score")
 	assert.Equal(t, 3*2+1*1, counter.Total(counter.TotalScore()), "total")
 }
 
@@ -1141,7 +1141,7 @@ func TestCounter_Add_Multis_Count(t *testing.T) {
 		assert.Equal(t, expectedMultis[i], counter.Add(qso).Multis, "QSO %d", i+1)
 	}
 
-	assert.Equal(t, BandScore{QSOs: 5, Points: 5, Multis: 80}, counter.TotalScore(), "total score")
+	assert.Equal(t, BandScore{QSOs: 5, Points: 5, Multis: 80, MultisPerProperty: map[Property]int{GenericTextProperty: 80}}, counter.TotalScore(), "total score")
 	assert.Equal(t, 85, counter.Total(counter.TotalScore()), "total")
 }
 
@@ -1197,4 +1197,118 @@ func TestCounter_Add_Points_BonusFactor(t *testing.T) {
 	}
 
 	assert.Equal(t, BandScore{QSOs: 4, Points: 27}, counter.TotalScore(), "total score")
+}
+
+func TestMatchesStation(t *testing.T) {
+	tt := []struct {
+		desc          string
+		rule          ScoringRule
+		myContinent   Continent
+		myCountry     DXCCEntity
+		myPrefix      string
+		expectedScore int
+		expectedMatch bool
+	}{
+		{desc: "a rule without constraints matches", rule: ScoringRule{}, myCountry: "dl", expectedMatch: true},
+		{desc: "my country matching the specified country", rule: ScoringRule{MyCountry: []DXCCEntity{"dl"}}, myCountry: "dl", expectedScore: 1, expectedMatch: true},
+		{desc: "my country not matching the specified country", rule: ScoringRule{MyCountry: []DXCCEntity{"dl"}}, myCountry: "oe"},
+		{desc: "my country matching the excluded country", rule: ScoringRule{MyCountry: []DXCCEntity{NotCountry, "dl"}}, myCountry: "dl"},
+		{desc: "my country not matching the excluded country", rule: ScoringRule{MyCountry: []DXCCEntity{NotCountry, "dl"}}, myCountry: "oe", expectedScore: 1, expectedMatch: true},
+		{desc: "an unknown country restricts nothing", rule: ScoringRule{MyCountry: []DXCCEntity{"dl"}}, expectedMatch: true},
+		{desc: "my continent matching the specified continent", rule: ScoringRule{MyContinent: []Continent{"eu"}}, myContinent: "eu", expectedScore: 1, expectedMatch: true},
+		{desc: "my continent matching the excluded continent", rule: ScoringRule{MyContinent: []Continent{NotContinent, "eu"}}, myContinent: "eu"},
+		{desc: "my prefix matching the specified prefix", rule: ScoringRule{MyPrefix: []string{"dl1"}}, myPrefix: "dl1", expectedScore: 1, expectedMatch: true},
+		{desc: "my prefix matching the excluded prefix", rule: ScoringRule{MyPrefix: []string{NotPrefix, "dl1"}}, myPrefix: "dl1"},
+		{
+			desc:          "every matching constraint counts",
+			rule:          ScoringRule{MyContinent: []Continent{"eu"}, MyCountry: []DXCCEntity{"dl"}, MyPrefix: []string{"dl1"}},
+			myContinent:   "eu",
+			myCountry:     "dl",
+			myPrefix:      "dl1",
+			expectedScore: 3,
+			expectedMatch: true,
+		},
+	}
+	for _, tc := range tt {
+		t.Run(tc.desc, func(t *testing.T) {
+			actualScore, actualMatch := matchesStation(tc.rule, tc.myContinent, tc.myCountry, tc.myPrefix)
+
+			assert.Equal(t, tc.expectedMatch, actualMatch, "match")
+			assert.Equal(t, tc.expectedScore, actualScore, "score")
+		})
+	}
+}
+
+func TestDefinition_MultiProperties(t *testing.T) {
+	// WAG counts the entities for a german station and the districts for all other stations
+	wag := Definition{Scoring: Scoring{MultiRules: []ScoringRule{
+		{Property: DXCCEntityProperty, MyCountry: []DXCCEntity{"dl"}},
+		{Property: "wag_district", MyCountry: []DXCCEntity{NotCountry, "dl"}},
+	}}}
+	// CQ WW counts zones and entities for every station
+	cqww := Definition{Scoring: Scoring{MultiRules: []ScoringRule{
+		{Property: CQZoneProperty},
+		{Property: DXCCEntityProperty},
+	}}}
+	perBand := Definition{Scoring: Scoring{MultiRules: []ScoringRule{
+		{Property: DXCCEntityProperty, Bands: []ContestBand{Band80m}},
+		{Property: DXCCEntityProperty, Bands: []ContestBand{Band40m}},
+	}}}
+
+	tt := []struct {
+		desc       string
+		definition Definition
+		setup      Setup
+		expected   []Property
+	}{
+		{desc: "the own country counts the entities", definition: wag, setup: Setup{MyCountry: "dl"}, expected: []Property{DXCCEntityProperty}},
+		{desc: "another country counts the districts", definition: wag, setup: Setup{MyCountry: "oe"}, expected: []Property{"wag_district"}},
+		{desc: "an unknown country counts both", definition: wag, setup: Setup{}, expected: []Property{DXCCEntityProperty, "wag_district"}},
+		{desc: "rules without a constraint count for every station", definition: cqww, setup: Setup{MyCountry: "dl"}, expected: []Property{CQZoneProperty, DXCCEntityProperty}},
+		{desc: "one property in several rules gives one entry", definition: perBand, setup: Setup{}, expected: []Property{DXCCEntityProperty}},
+		{desc: "a definition without multi rules", definition: Definition{}, setup: Setup{}, expected: []Property{}},
+	}
+	for _, tc := range tt {
+		t.Run(tc.desc, func(t *testing.T) {
+			actual := tc.definition.MultiProperties(tc.setup)
+
+			assert.Equal(t, tc.expected, actual)
+		})
+	}
+}
+
+func TestCounter_Add_MultisPerProperty(t *testing.T) {
+	// one property is worth 5 multiplier points, the other 1, like the districts and the
+	// entities in the Portugal Day Contest
+	definition := Definition{
+		Exchange: []ExchangeDefinition{{Fields: []ExchangeField{}}},
+		Scoring: Scoring{
+			MultiRules: []ScoringRule{
+				{Property: GenericTextProperty, BandRule: Once, Value: 5},
+				{Property: CQZoneProperty, BandRule: Once, Value: 1},
+			},
+		},
+	}
+	qsos := []QSO{
+		{TheirCall: callsign.MustParse("CT1ABC"), Band: Band80m, TheirExchange: QSOExchange{GenericTextProperty: "LI", CQZoneProperty: "14"}},
+		{TheirCall: callsign.MustParse("CT2ABC"), Band: Band40m, TheirExchange: QSOExchange{GenericTextProperty: "PO", CQZoneProperty: "14"}},
+	}
+	counter := NewCounter(definition, Setup{}, nil)
+
+	firstScore := counter.Add(qsos[0])
+	secondScore := counter.Add(qsos[1])
+
+	assert.Equal(t, map[Property]int{GenericTextProperty: 5, CQZoneProperty: 1}, firstScore.MultisPerProperty, "the first QSO brings both multis")
+	assert.Equal(t, map[Property]int{GenericTextProperty: 5}, secondScore.MultisPerProperty, "the zone was counted already")
+
+	totalScore := counter.TotalScore()
+	assert.Equal(t, map[Property]int{GenericTextProperty: 10, CQZoneProperty: 1}, totalScore.MultisPerProperty, "total")
+	assert.Equal(t, map[Property]int{GenericTextProperty: 5, CQZoneProperty: 1}, counter.BandScore(Band80m).MultisPerProperty, "80m")
+	assert.Equal(t, map[Property]int{GenericTextProperty: 5}, counter.BandScore(Band40m).MultisPerProperty, "40m")
+
+	sum := 0
+	for _, multis := range totalScore.MultisPerProperty {
+		sum += multis
+	}
+	assert.Equal(t, totalScore.Multis, sum, "the properties sum up to the multis")
 }
