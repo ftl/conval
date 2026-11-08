@@ -91,7 +91,8 @@ func TestPrefixDatabase_Find(t *testing.T) {
 			notCompliant: "it9",
 		},
 		{
-			call:         "JW/LB2PG",
+			// the exception list of Bear Island in cty.dat decides which callsign works here
+			call:         "JW5MUA",
 			compliant:    "jw",
 			notCompliant: "jw/b",
 		},
