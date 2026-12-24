@@ -1,6 +1,6 @@
 module github.com/ftl/conval
 
-go 1.24.3
+go 1.27
 
 require (
 	github.com/ftl/cabrillo v0.4.0

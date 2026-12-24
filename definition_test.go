@@ -116,7 +116,7 @@ duration-constraints:
 				Name:     "Test Contest",
 				Duration: 48 * time.Hour,
 				DurationConstraints: []ConstrainedDuration{
-					{Constraint: Constraint{OperatorMode: SingleOperator}, Duration: 24 * time.Hour},
+					{OperatorMode: SingleOperator, Duration: 24 * time.Hour},
 				},
 			},
 		},
@@ -130,7 +130,7 @@ breaks:
 			expected: Definition{
 				Name: "Test Contest",
 				Breaks: []ConstrainedDuration{
-					{Constraint: Constraint{OperatorMode: SingleOperator, Overlay: ClassicOverlay}, Duration: 1 * time.Hour},
+					{OperatorMode: SingleOperator, Overlay: ClassicOverlay, Duration: 1 * time.Hour},
 				},
 			},
 		},
@@ -193,7 +193,7 @@ band_change_rules:
 			expected: Definition{
 				Name: "Test Contest",
 				BandChangeRules: []BandChangeRule{
-					{Constraint: Constraint{OperatorMode: SingleOperator, Overlay: ClassicOverlay}, GracePeriod: 10 * time.Minute},
+					{OperatorMode: SingleOperator, Overlay: ClassicOverlay, GracePeriod: 10 * time.Minute},
 					{GracePeriod: 10 * time.Minute, MultiplierException: true},
 				},
 			},
