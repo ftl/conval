@@ -16,6 +16,22 @@ func TestValidateNoMember(t *testing.T) {
 	assert.Error(t, validator.ValidateProperty("12345", nil), "number")
 }
 
+func TestWAECallAreaNumber(t *testing.T) {
+	tt := []struct {
+		call     string
+		expected string
+	}{
+		{"UA9ABC", "9"},
+		{"UA1ABC/9", "9"},
+		{"UA1ABC/P", "1"},
+	}
+	for _, tc := range tt {
+		t.Run(tc.call, func(t *testing.T) {
+			assert.Equal(t, tc.expected, waeCallAreaNumber(callsign.MustParse(tc.call)))
+		})
+	}
+}
+
 func TestWPXPrefix(t *testing.T) {
 	tt := []struct {
 		call     string

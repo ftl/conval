@@ -102,8 +102,8 @@ func veronCallAreaNumber(call callsign.Callsign) string {
 	switch {
 	case call.Prefix != "":
 		number = veronNumberCallAreaExpression.FindString(call.Prefix)
-	case call.Suffix != "":
-		number = veronNumberCallAreaExpression.FindString(call.Suffix)
+	case call.CallArea != "":
+		number = veronNumberCallAreaExpression.FindString(call.CallArea)
 	default:
 		number = veronNumberCallAreaExpression.FindString(call.BaseCall[1:])
 	}
@@ -211,9 +211,8 @@ func balkanPrefix(call callsign.Callsign) string {
 	}
 
 	// operation from another call area counts for that area
-	suffix := strings.ToUpper(call.Suffix)
-	if len(suffix) == 1 && suffix[0] >= '0' && suffix[0] <= '9' {
-		return base[:2] + suffix
+	if call.CallArea != "" {
+		return base[:2] + call.CallArea
 	}
 	return base[:3]
 }

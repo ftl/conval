@@ -376,8 +376,8 @@ func waeCallAreaNumber(call callsign.Callsign) string {
 	if number == "" && call.Prefix != "" {
 		number = waeNumberCallAreaExpression.FindString(call.Prefix)
 	}
-	if number == "" && call.Suffix != "" {
-		number = waeNumberCallAreaExpression.FindString(call.Suffix)
+	if number == "" && call.CallArea != "" {
+		number = waeNumberCallAreaExpression.FindString(call.CallArea)
 	}
 	if number == "" {
 		number = waeNumberCallAreaExpression.FindString(call.BaseCall[1:])
