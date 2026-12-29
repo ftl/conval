@@ -10,7 +10,7 @@ import (
 	"github.com/ftl/conval"
 )
 
-func ReadCabrilloLogFromFile(filename string, prefixes conval.PrefixDatabase) (*CabrilloLogfile, error) {
+func ReadCabrilloLogFromFile(filename string, prefixes conval.PrefixDatabase, parser conval.CallsignParser) (*CabrilloLogfile, error) {
 	file, err := os.Open(filename)
 	if err != nil {
 		return nil, err
@@ -22,12 +22,13 @@ func ReadCabrilloLogFromFile(filename string, prefixes conval.PrefixDatabase) (*
 		return nil, err
 	}
 
-	return &CabrilloLogfile{log, prefixes}, nil
+	return &CabrilloLogfile{log, prefixes, parser}, nil
 }
 
 type CabrilloLogfile struct {
 	log      *cabrillo.Log
 	prefixes conval.PrefixDatabase
+	parser   conval.CallsignParser
 }
 
 func (l CabrilloLogfile) Identifier() conval.ContestIdentifier {
@@ -70,7 +71,7 @@ func (l CabrilloLogfile) QSOs(definition *conval.Definition, exchangeFields func
 			resultQSO.TheirCountry = theirCountry
 		}
 		fields := exchangeFields(resultQSO.TheirCall)
-		resultQSO.TheirExchange = cabrilloToQSOExchange(fields, qso.Received, l.prefixes, definition)
+		resultQSO.TheirExchange = cabrilloToQSOExchange(fields, qso.Received, l.prefixes, l.parser, definition)
 
 		result[i] = resultQSO
 	}
@@ -117,8 +118,8 @@ func cabrilloToQSOMode(mode cabrillo.QSOMode) conval.Mode {
 	}
 }
 
-func cabrilloToQSOExchange(fields []conval.ExchangeField, info cabrillo.QSOInfo, prefixes conval.PrefixDatabase, propertyValidators conval.PropertyValidators) conval.QSOExchange {
+func cabrilloToQSOExchange(fields []conval.ExchangeField, info cabrillo.QSOInfo, prefixes conval.PrefixDatabase, parser conval.CallsignParser, propertyValidators conval.PropertyValidators) conval.QSOExchange {
 	values := make([]string, 0, len(info.Exchange))
 	values = append(values, info.Exchange...)
-	return conval.ParseExchange(fields, values, prefixes, propertyValidators)
+	return conval.ParseExchange(fields, values, prefixes, parser, propertyValidators)
 }

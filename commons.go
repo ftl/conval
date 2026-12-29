@@ -134,7 +134,7 @@ func init() {
 // Common Exchange Validators
 
 func RegexpValidator(exp *regexp.Regexp, name string) PropertyValidator {
-	return PropertyValidatorFunc(func(exchange string, prefixes PrefixDatabase) error {
+	return PropertyValidatorFunc(func(exchange string, prefixes PrefixDatabase, _ CallsignParser) error {
 		exchange = strings.ToUpper(strings.TrimSpace(exchange))
 		value := exp.FindString(exchange)
 		if len(value) == 0 || len(value) != len(exchange) {
@@ -145,7 +145,7 @@ func RegexpValidator(exp *regexp.Regexp, name string) PropertyValidator {
 }
 
 func NumberRangeValidator(from, to int, name string) PropertyValidator {
-	return PropertyValidatorFunc(func(exchange string, _ PrefixDatabase) error {
+	return PropertyValidatorFunc(func(exchange string, _ PrefixDatabase, _ CallsignParser) error {
 		exchange = strings.ToUpper(strings.TrimSpace(exchange))
 		value, err := strconv.Atoi(exchange)
 		if err != nil {
@@ -158,7 +158,7 @@ func NumberRangeValidator(from, to int, name string) PropertyValidator {
 	})
 }
 
-var EmptyValidator = PropertyValidatorFunc(func(exchange string, _ PrefixDatabase) error {
+var EmptyValidator = PropertyValidatorFunc(func(exchange string, _ PrefixDatabase, _ CallsignParser) error {
 	exchange = strings.TrimSpace(exchange)
 	if exchange != "" {
 		return fmt.Errorf("%s is not empty", exchange)
@@ -179,14 +179,14 @@ var (
 	validGenericText   = regexp.MustCompile(`[A-Z][A-Z0-9]*`)
 	validGenericNumber = regexp.MustCompile(`[0-9]*`)
 
-	CallsignValidator = PropertyValidatorFunc(func(exchange string, _ PrefixDatabase) error {
-		_, err := callsign.Parse(exchange)
+	CallsignValidator = PropertyValidatorFunc(func(exchange string, _ PrefixDatabase, parser CallsignParser) error {
+		_, err := parser.Parse(exchange)
 		if err != nil {
 			return err
 		}
 		return nil
 	})
-	DXCCPrefixValidator = PropertyValidatorFunc(func(exchange string, prefixes PrefixDatabase) error {
+	DXCCPrefixValidator = PropertyValidatorFunc(func(exchange string, prefixes PrefixDatabase, _ CallsignParser) error {
 		_, entity, _, _, found := prefixes.Find(exchange)
 		if !found {
 			return fmt.Errorf("%s is not a valid DXCC prefix", exchange)
@@ -196,7 +196,7 @@ var (
 		}
 		return nil
 	})
-	LocatorValidator = PropertyValidatorFunc(func(exchange string, _ PrefixDatabase) error {
+	LocatorValidator = PropertyValidatorFunc(func(exchange string, _ PrefixDatabase, _ CallsignParser) error {
 		_, err := locator.Parse(exchange)
 		if err != nil {
 			return err

@@ -9,11 +9,11 @@ import (
 
 func TestValidateNoMember(t *testing.T) {
 	validator := commonPropertyValidators[NoMemberProperty]
-	assert.NoError(t, validator.ValidateProperty("nm", nil), "nm")
-	assert.NoError(t, validator.ValidateProperty("NM", nil), "NM")
-	assert.Error(t, validator.ValidateProperty("", nil), "empty")
-	assert.Error(t, validator.ValidateProperty("   ", nil), "whitespace")
-	assert.Error(t, validator.ValidateProperty("12345", nil), "number")
+	assert.NoError(t, validator.ValidateProperty("nm", nil, nil), "nm")
+	assert.NoError(t, validator.ValidateProperty("NM", nil, nil), "NM")
+	assert.Error(t, validator.ValidateProperty("", nil, nil), "empty")
+	assert.Error(t, validator.ValidateProperty("   ", nil, nil), "whitespace")
+	assert.Error(t, validator.ValidateProperty("12345", nil, nil), "number")
 }
 
 func TestWAECallAreaNumber(t *testing.T) {

@@ -88,13 +88,13 @@ const (
 )
 
 type PropertyValidator interface {
-	ValidateProperty(string, PrefixDatabase) error
+	ValidateProperty(string, PrefixDatabase, CallsignParser) error
 }
 
-type PropertyValidatorFunc func(string, PrefixDatabase) error
+type PropertyValidatorFunc func(string, PrefixDatabase, CallsignParser) error
 
-func (f PropertyValidatorFunc) ValidateProperty(exchange string, prefixes PrefixDatabase) error {
-	return f(exchange, prefixes)
+func (f PropertyValidatorFunc) ValidateProperty(exchange string, prefixes PrefixDatabase, parser CallsignParser) error {
+	return f(exchange, prefixes, parser)
 }
 
 type PropertyValidators interface {
@@ -170,27 +170,44 @@ func (f PrefixDatabaseFunc) Find(s string) (Continent, DXCCEntity, bool) {
 	return f(s)
 }
 
+type CallsignParser interface {
+	Parse(s string) (callsign.Callsign, error)
+}
+
+type CallsignParserFunc func(s string) (callsign.Callsign, error)
+
+func (f CallsignParserFunc) Parse(s string) (callsign.Callsign, error) {
+	return f(s)
+}
+
+func mustParseCallsign(parser CallsignParser, s string) callsign.Callsign {
+	result, err := parser.Parse(s)
+	if err != nil {
+		panic(err)
+	}
+	return result
+}
+
 func NewPrefixDatabase(arrlCompliant bool) (*prefixDatabase, error) {
 	prefixes, _, err := dxcc.DefaultPrefixes(true)
 	if err != nil {
 		return nil, err
 	}
-	return &prefixDatabase{prefixes: prefixes, arrlCompliant: arrlCompliant}, nil
+	return &prefixDatabase{prefixes: prefixes, parser: callsign.NewParser(prefixes), arrlCompliant: arrlCompliant}, nil
 }
 
 type prefixDatabase struct {
 	prefixes      *dxcc.Prefixes
+	parser        *callsign.Parser
 	arrlCompliant bool
 }
 
+func (d prefixDatabase) Parse(s string) (callsign.Callsign, error) {
+	return d.parser.Parse(s)
+}
+
 func (d prefixDatabase) Find(s string) (Continent, DXCCEntity, CQZone, ITUZone, bool) {
-	var entities []dxcc.Prefix
-	var found bool
-	if d.arrlCompliant {
-		entities, found = d.prefixes.FindARRLCompliant(s)
-	} else {
-		entities, found = d.prefixes.Find(s)
-	}
+	entities, found := d.findEntities(s)
 	if !found || len(entities) == 0 {
 		return "", "", 0, 0, false
 	}
@@ -200,6 +217,20 @@ func (d prefixDatabase) Find(s string) (Continent, DXCCEntity, CQZone, ITUZone, 
 		CQZone(entities[0].CQZone),
 		ITUZone(entities[0].ITUZone),
 		true
+}
+
+func (d prefixDatabase) findEntities(s string) ([]dxcc.Prefix, bool) {
+	call, err := d.parser.Parse(s)
+	switch {
+	case err != nil && d.arrlCompliant:
+		return d.prefixes.FindARRLCompliant(s)
+	case err != nil:
+		return d.prefixes.Find(s)
+	case d.arrlCompliant:
+		return d.parser.EntityARRLCompliant(call)
+	default:
+		return d.parser.Entity(call)
+	}
 }
 
 type BandRule string
@@ -265,13 +296,13 @@ func (q QSO) TheirPrefix() string {
 
 type QSOExchange map[Property]string
 
-func ParseExchange(fields []ExchangeField, values []string, prefixes PrefixDatabase, propertyValidators PropertyValidators) QSOExchange {
+func ParseExchange(fields []ExchangeField, values []string, prefixes PrefixDatabase, parser CallsignParser, propertyValidators PropertyValidators) QSOExchange {
 	result := make(QSOExchange)
-	result.Add(fields, values, prefixes, propertyValidators)
+	result.Add(fields, values, prefixes, parser, propertyValidators)
 	return result
 }
 
-func (e QSOExchange) Add(fields []ExchangeField, values []string, prefixes PrefixDatabase, propertyValidators PropertyValidators) {
+func (e QSOExchange) Add(fields []ExchangeField, values []string, prefixes PrefixDatabase, parser CallsignParser, propertyValidators PropertyValidators) {
 	for i, field := range fields {
 		if i >= len(values) {
 			break
@@ -283,7 +314,7 @@ func (e QSOExchange) Add(fields []ExchangeField, values []string, prefixes Prefi
 				log.Printf("no validator for property %s", property)
 				continue
 			}
-			err := validator.ValidateProperty(value, prefixes)
+			err := validator.ValidateProperty(value, prefixes, parser)
 			if err == nil {
 				e[property] = value
 				break

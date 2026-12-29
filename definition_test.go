@@ -455,7 +455,7 @@ properties:
 			assert.NotNil(t, validator)
 
 			for i, value := range tc.values {
-				err := validator.ValidateProperty(value, nil)
+				err := validator.ValidateProperty(value, nil, nil)
 				if tc.valid[i] {
 					assert.NoError(t, err, i)
 				} else {
@@ -552,7 +552,7 @@ properties:
 			assert.NotNil(t, getter)
 
 			for i, exchange := range tc.exchange {
-				parsedExchange := ParseExchange(definition.ExchangeFields(), []string{exchange}, nil, definition)
+				parsedExchange := ParseExchange(definition.ExchangeFields(), []string{exchange}, nil, prefixes, definition)
 				qso := QSO{
 					TheirExchange: parsedExchange,
 				}

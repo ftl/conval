@@ -3,8 +3,8 @@ github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/ftl/cabrillo v0.4.0 h1:yeVryyzqIa0vM+b1U3LFzu5BzyZNlMqjT0JrZrodFFk=
 github.com/ftl/cabrillo v0.4.0/go.mod h1:R/X5aUr+Odsg1aI/SPpOqynkq5U5Db7mrXufiqELIas=
-github.com/ftl/hamradio v0.3.2 h1:kuqQjFZVOEx7sMSbVxflq4kFb6JTMl+LVppwzCKITJo=
-github.com/ftl/hamradio v0.3.2/go.mod h1:XrZ1s5qt1RBYwx+WqS09O2uDMCuuWHN4dnJqyq2uXfA=
+github.com/ftl/hamradio v0.3.3 h1:g9I9Db7rGcztNFIIlHmgitTtpjhRcNV/07hqhWfn9B8=
+github.com/ftl/hamradio v0.3.3/go.mod h1:XrZ1s5qt1RBYwx+WqS09O2uDMCuuWHN4dnJqyq2uXfA=
 github.com/ftl/localcopy v0.0.0-20190616142648-8915fb81f0d9 h1:ORI3EUKpLTsfA372C6xpuZFDXw+ckmCzLaCcJvakG24=
 github.com/ftl/localcopy v0.0.0-20190616142648-8915fb81f0d9/go.mod h1:4sZLCxjgn++exy5u0muVzlvnahfanPuiHLQo0GJQnPA=
 github.com/inconshreveable/mousetrap v1.0.1/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=

@@ -37,7 +37,7 @@ func runScore(cmd *cobra.Command, args []string) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	setup, err := app.PrepareSetup(rootFlags.setupFilename, prefixes)
+	setup, err := app.PrepareSetup(rootFlags.setupFilename, prefixes, prefixes)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func runScore(cmd *cobra.Command, args []string) {
 	}
 
 	for _, filename := range args {
-		logfile, err := app.ReadCabrilloLogFromFile(filename, prefixes)
+		logfile, err := app.ReadCabrilloLogFromFile(filename, prefixes, prefixes)
 		if err != nil {
 			log.Fatal(err)
 		}

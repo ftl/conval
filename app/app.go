@@ -49,12 +49,12 @@ func PrepareDefinition(name string) (*conval.Definition, error) {
 	return result, err
 }
 
-func PrepareSetup(filename string, prefixes conval.PrefixDatabase) (*conval.Setup, error) {
+func PrepareSetup(filename string, prefixes conval.PrefixDatabase, parser conval.CallsignParser) (*conval.Setup, error) {
 	// TODO add parameters for things that can be overridden with CLI flags
 	var result *conval.Setup
 	var err error
 	if filename != "" {
-		result, err = conval.LoadSetupFromFile(filename)
+		result, err = conval.LoadSetupFromFile(filename, parser)
 		if err != nil {
 			return nil, err
 		}

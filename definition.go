@@ -204,7 +204,7 @@ func (d *PropertyDefinition) GetLabel() string {
 	return string(d.Name)
 }
 
-func (d *PropertyDefinition) ValidateProperty(value string, _ PrefixDatabase) error {
+func (d *PropertyDefinition) ValidateProperty(value string, _ PrefixDatabase, _ CallsignParser) error {
 	switch {
 	case d.Expression != "":
 		return d.validatePropertyExpression(value)
@@ -620,8 +620,8 @@ type SetupExample struct {
 	MyExchange QSOExchange `yaml:"my_exchange,omitempty"`
 }
 
-func (s SetupExample) ToSetup() Setup {
-	myCall, err := callsign.Parse(s.MyCall)
+func (s SetupExample) ToSetup(parser CallsignParser) Setup {
+	myCall, err := parser.Parse(s.MyCall)
 	if err != nil {
 		myCall = callsign.Callsign{}
 	}
@@ -631,7 +631,7 @@ func (s SetupExample) ToSetup() Setup {
 	}
 	operators := make([]callsign.Callsign, 0, len(s.Operators))
 	for _, operator := range s.Operators {
-		operatorCall, err := callsign.Parse(operator)
+		operatorCall, err := parser.Parse(operator)
 		if err == nil {
 			operators = append(operators, operatorCall)
 		}
@@ -666,16 +666,16 @@ type QSOExample struct {
 	Score QSOScore `yaml:",inline"`
 }
 
-func (q QSOExample) ToQSO(fields []ExchangeField, myExchange QSOExchange, prefixes PrefixDatabase, propertyValidators PropertyValidators) QSO {
+func (q QSOExample) ToQSO(fields []ExchangeField, myExchange QSOExchange, prefixes PrefixDatabase, parser CallsignParser, propertyValidators PropertyValidators) QSO {
 	return QSO{
-		TheirCall:      callsign.MustParse(q.TheirCall),
+		TheirCall:      mustParseCallsign(parser, q.TheirCall),
 		TheirContinent: q.TheirContinent,
 		TheirCountry:   q.TheirCountry,
 		Timestamp:      q.Timestamp,
 		Band:           q.Band,
 		Mode:           q.Mode,
 		MyExchange:     myExchange,
-		TheirExchange:  ParseExchange(fields, q.TheirExchange, prefixes, propertyValidators),
+		TheirExchange:  ParseExchange(fields, q.TheirExchange, prefixes, parser, propertyValidators),
 	}
 }
 
@@ -693,10 +693,10 @@ type QTCExample struct {
 	Score QTCScore `yaml:",inline"`
 }
 
-func (q QTCExample) ToQTC() QTC {
+func (q QTCExample) ToQTC(parser CallsignParser) QTC {
 	return QTC{
 		Kind:           QTCKind(q.Kind),
-		TheirCall:      callsign.MustParse(q.TheirCall),
+		TheirCall:      mustParseCallsign(parser, q.TheirCall),
 		TheirContinent: q.TheirContinent,
 		TheirCountry:   q.TheirCountry,
 		Header:         q.Header,
@@ -808,17 +808,17 @@ func SaveDefinitionYAML(w io.Writer, definition *Definition, withExamples bool) 
 	return encoder.Encode(definitionWithoutExamples)
 }
 
-func LoadSetupFromFile(filename string) (*Setup, error) {
+func LoadSetupFromFile(filename string, parser CallsignParser) (*Setup, error) {
 	file, err := os.Open(filename)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
 
-	return LoadSetupYAML(file)
+	return LoadSetupYAML(file, parser)
 }
 
-func LoadSetupYAML(r io.Reader) (*Setup, error) {
+func LoadSetupYAML(r io.Reader, parser CallsignParser) (*Setup, error) {
 	decoder := yaml.NewDecoder(r)
 
 	var setup SetupExample
@@ -827,6 +827,6 @@ func LoadSetupYAML(r io.Reader) (*Setup, error) {
 		return nil, err
 	}
 
-	result := setup.ToSetup()
+	result := setup.ToSetup(parser)
 	return &result, nil
 }

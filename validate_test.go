@@ -19,7 +19,7 @@ func TestValdiateIncludedContestExamples(t *testing.T) {
 			require.NoError(t, err)
 
 			if len(definition.Examples) > 0 {
-				err = ValidateExamples(definition, prefixes)
+				err = ValidateExamples(definition, prefixes, prefixes)
 				assert.NoError(t, err)
 			}
 		})

@@ -54,9 +54,9 @@ func runValidate(cmd *cobra.Command, args []string) {
 	}
 
 	if rootFlags.trace {
-		err = conval.ValidateExamplesTrace(definition, prefixes)
+		err = conval.ValidateExamplesTrace(definition, prefixes, prefixes)
 	} else {
-		err = conval.ValidateExamples(definition, prefixes)
+		err = conval.ValidateExamples(definition, prefixes, prefixes)
 	}
 	if err != nil {
 		log.Fatal(err)
