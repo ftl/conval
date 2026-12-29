@@ -1,13 +1,32 @@
 package app
 
 import (
+	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/ftl/cabrillo"
+	"github.com/ftl/hamradio/callsign"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/ftl/conval"
 )
+
+func TestReadCabrilloLogFromFileUsesTheCallsignParser(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "test.cabrillo")
+	require.NoError(t, os.WriteFile(filename, []byte("START-OF-LOG: 3.0\nCALLSIGN: DL1ABC\nEND-OF-LOG:\n"), 0644))
+
+	logfile, err := ReadCabrilloLogFromFile(filename, nil, conval.CallsignParserFunc(callsign.Parse))
+	require.NoError(t, err)
+	assert.Equal(t, "DL1ABC", logfile.log.Callsign.String())
+
+	_, err = ReadCabrilloLogFromFile(filename, nil, conval.CallsignParserFunc(func(string) (callsign.Callsign, error) {
+		return callsign.Callsign{}, errors.New("failing parser")
+	}))
+	assert.Error(t, err)
+}
 
 func TestCabrilloToOverlay(t *testing.T) {
 	tt := []struct {

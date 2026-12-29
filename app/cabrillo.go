@@ -17,7 +17,7 @@ func ReadCabrilloLogFromFile(filename string, prefixes conval.PrefixDatabase, pa
 	}
 	defer file.Close()
 
-	log, err := cabrillo.Read(file)
+	log, err := cabrillo.NewParser(parser).Read(file)
 	if err != nil {
 		return nil, err
 	}
