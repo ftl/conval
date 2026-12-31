@@ -16,6 +16,22 @@ To include `conval` into your own projects as a library:
 go get github.com/ftl/conval
 ```
 
+### Exchange field sizes
+
+An exchange can give an input or table column a suggested width in characters.
+List the widths in the same order as `fields`. Use zero or omit a trailing width
+when there is no hint.
+
+```yaml
+exchange:
+  - fields: [[rst], [serial]]
+    field_lengths: [3, 4]
+```
+
+`Definition.ExchangeFieldLengths()` returns the largest positive hint for each
+column in `Definition.ExchangeFields()`, or zero if none was given. The hints
+do not change which values are accepted or how they are scored.
+
 ## Use as a CLI Tool
 
 `conval` also includes a simple CLI tool that is mainly used to demonstrate the integration of the library.
