@@ -186,6 +186,7 @@ const (
 type PropertyDefinition struct {
 	Name       Property `yaml:"name"`
 	Label      string   `yaml:"label,omitempty"`
+	Length     int      `yaml:"length,omitempty"` // Suggested display width in characters, zero if unspecified.
 	Values     []string `yaml:"values,omitempty"`
 	Expression string   `yaml:"expression,omitempty"`
 	Source     Property `yaml:"source,omitempty"`

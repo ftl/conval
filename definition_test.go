@@ -88,6 +88,32 @@ func TestDefinition_ExchangeFields(t *testing.T) {
 	}
 }
 
+func TestPropertyLengthRoundTrip(t *testing.T) {
+	const input = `properties:
+- name: district
+  length: 3
+  expression: "[A-Z]+"
+- name: section
+  values: [A, B]
+exchange:
+- fields: [[district]]
+- fields: [[rst], [district]]`
+	definition, err := LoadDefinitionYAML(bytes.NewBufferString(input))
+	require.NoError(t, err)
+
+	var buffer bytes.Buffer
+	require.NoError(t, SaveDefinitionYAML(&buffer, definition, false))
+	require.Contains(t, buffer.String(), "length: 3")
+	assert.Equal(t, 1, bytes.Count(buffer.Bytes(), []byte("length:")))
+
+	loaded, err := LoadDefinitionYAML(&buffer)
+	require.NoError(t, err)
+	assert.Equal(t, definition.Exchange, loaded.Exchange)
+	// The hint only affects display. Longer values still use the property validator.
+	values := ParseExchange(loaded.Exchange[0].Fields, []string{"NORTH"}, nil, nil, loaded)
+	assert.Equal(t, "NORTH", values["district"])
+}
+
 func TestLoadYAML(t *testing.T) {
 	tt := []struct {
 		desc     string
