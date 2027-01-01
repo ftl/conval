@@ -47,28 +47,14 @@ type Definition struct {
 	Examples            []Example             `yaml:"examples,omitempty"`
 }
 
-func (d Definition) exchangeFieldCount() int {
+func (d Definition) ExchangeFields() []ExchangeField {
 	fieldCount := 0
 	for _, definition := range d.Exchange {
-		fieldCount = max(fieldCount, len(definition.Fields))
-	}
-	return fieldCount
-}
-
-// ExchangeFieldLengths returns one display hint in characters per column of
-// ExchangeFields. The largest hint across exchanges wins. Zero means unspecified.
-func (d Definition) ExchangeFieldLengths() []int {
-	lengths := make([]int, d.exchangeFieldCount())
-	for _, exchange := range d.Exchange {
-		for i := range min(len(exchange.Fields), len(exchange.FieldLengths)) {
-			lengths[i] = max(lengths[i], exchange.FieldLengths[i])
+		definitionFieldCount := len(definition.Fields)
+		if fieldCount < definitionFieldCount {
+			fieldCount = definitionFieldCount
 		}
 	}
-	return lengths
-}
-
-func (d Definition) ExchangeFields() []ExchangeField {
-	fieldCount := d.exchangeFieldCount()
 	result := make([]ExchangeField, fieldCount)
 	usedProperties := make([]map[Property]bool, fieldCount)
 	appendProperty := func(field ExchangeField, usedProperties map[Property]bool, property Property) (ExchangeField, map[Property]bool) {
@@ -200,6 +186,7 @@ const (
 type PropertyDefinition struct {
 	Name       Property `yaml:"name"`
 	Label      string   `yaml:"label,omitempty"`
+	Length     int      `yaml:"length,omitempty"` // Suggested display width in characters, zero if unspecified.
 	Values     []string `yaml:"values,omitempty"`
 	Expression string   `yaml:"expression,omitempty"`
 	Source     Property `yaml:"source,omitempty"`
@@ -414,7 +401,6 @@ type ExchangeDefinition struct {
 	TheirWorkingCondition []string        `yaml:"their_working_condition,omitempty"`
 	AdditionalWeight      int             `yaml:"additional_weight,omitempty"`
 	Fields                []ExchangeField `yaml:"fields,omitempty"`
-	FieldLengths          []int           `yaml:"field_lengths,omitempty"` // Optional input widths in characters, in Fields order.
 }
 
 type ExchangeField []Property

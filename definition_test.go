@@ -88,38 +88,30 @@ func TestDefinition_ExchangeFields(t *testing.T) {
 	}
 }
 
-func TestFieldLengthsRoundTrip(t *testing.T) {
-	const input = `exchange:
-- fields: [[rst], [serial]]
-  field_lengths: [3, 2]`
+func TestPropertyLengthRoundTrip(t *testing.T) {
+	const input = `properties:
+- name: district
+  length: 3
+  expression: "[A-Z]+"
+- name: section
+  values: [A, B]
+exchange:
+- fields: [[district]]
+- fields: [[rst], [district]]`
 	definition, err := LoadDefinitionYAML(bytes.NewBufferString(input))
 	require.NoError(t, err)
 
 	var buffer bytes.Buffer
 	require.NoError(t, SaveDefinitionYAML(&buffer, definition, false))
-	require.Contains(t, buffer.String(), "field_lengths:")
-	reloaded, err := LoadDefinitionYAML(&buffer)
+	require.Contains(t, buffer.String(), "length: 3")
+	assert.Equal(t, 1, bytes.Count(buffer.Bytes(), []byte("length:")))
+
+	loaded, err := LoadDefinitionYAML(&buffer)
 	require.NoError(t, err)
-	assert.Equal(t, definition.Exchange, reloaded.Exchange)
-
-	// The length is a display hint, not a limit on valid exchange values.
-	values := ParseExchange(reloaded.ExchangeFields(), []string{"599", "1234"}, nil, nil, reloaded)
-	assert.Equal(t, "1234", values[SerialNumberProperty])
-}
-
-func TestDefinition_ExchangeFieldLengths(t *testing.T) {
-	definition := Definition{Exchange: []ExchangeDefinition{
-		{Fields: []ExchangeField{{RSTProperty}, {SerialNumberProperty}}, FieldLengths: []int{3, 4, 99}},
-		{Fields: []ExchangeField{{RSTProperty}, {NameProperty}, {StateProvinceProperty}}, FieldLengths: []int{2, 12}},
-	}}
-	assert.Equal(t, []int{3, 12, 0}, definition.ExchangeFieldLengths())
-
-	// Existing definitions need no hints and keep their original YAML shape.
-	legacy := Definition{Exchange: []ExchangeDefinition{{Fields: []ExchangeField{{RSTProperty}}}}}
-	assert.Equal(t, []int{0}, legacy.ExchangeFieldLengths())
-	var buffer bytes.Buffer
-	require.NoError(t, SaveDefinitionYAML(&buffer, &legacy, false))
-	assert.NotContains(t, buffer.String(), "field_lengths:")
+	assert.Equal(t, definition.Exchange, loaded.Exchange)
+	// The hint only affects display. Longer values still use the property validator.
+	values := ParseExchange(loaded.Exchange[0].Fields, []string{"NORTH"}, nil, nil, loaded)
+	assert.Equal(t, "NORTH", values["district"])
 }
 
 func TestLoadYAML(t *testing.T) {
